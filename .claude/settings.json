@@ -25,10 +25,16 @@
   },
   "permissions": {
     "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(git push origin main*)",
-      "Bash(git push origin master*)"
+      "Bash(git push origin master*)",
+      "Bash(git reset --hard*)",
+      "Bash(npm publish*)"
     ]
   },
   "enabledPlugins": {
