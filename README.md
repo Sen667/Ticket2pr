@@ -54,31 +54,48 @@ Si le MCP officiel d'Atlassian ne couvre pas tous les besoins, Ticket2PR embarqu
 ```mermaid
 flowchart LR
     subgraph C["① Cadrage"]
-        A[Ticket Jira] --> B["/read-ticket<br/>DoR ok ?"]
-        B --> D["/plan<br/>exploration + plan"]
+        T["/create-ticket<br/>définition + AC"] --> A[Ticket Jira]
+        A --> B["/plan-ticket KEY<br/>DoR ok ?"]
+        B -. "NOT_READY" .-> T
+        B --> D["Exploration du code<br/>+ ADR + plan S/M/L"]
         D --> E{Dev valide}
     end
     subgraph R["② Réalisation"]
-        F[Implémentation] --> G["Checks auto<br/>tests · lint · CVE · secrets"]
-        G --> H[Doc à jour]
-        H --> I["Review agent<br/>contexte vierge"]
+        F["/implement-ticket KEY<br/>agent d'implémentation"] --> G["Checks auto<br/>typecheck · lint · tests"]
+        G -. "KO (max 3 essais)" .-> F
+        G --> I["Review agent<br/>contexte vierge"]
         I -. "écarts (max 2 tours)" .-> F
     end
     subgraph L["③ Livraison"]
-        J["/pr"] --> K{"Relecture<br/>humaine"}
+        J["/pr KEY"] --> K{"Relecture<br/>humaine"}
         K --> M[Merge]
     end
     E --> F
     I --> J
 ```
 
-Le ticket Jira suit automatiquement le flux :
+### Les étapes
 
-| Moment | Statut Jira |
+| Étape | Commande | Ce qui se passe |
+|:--|:--|:--|
+| **1. Ticket** | `/create-ticket` | Rédige un ticket complet (définition + critères d'acceptation testables), puis le crée dans Jira **après validation** |
+| **2. Plan** | `/plan-ticket KEY` | Un agent de lecture vérifie la Definition of Ready (sinon retour au PO), un agent d'exploration repère les fichiers concernés, puis le plan est itéré avec vous : ADR si décision d'architecture, taille **S/M/L**, modèle d'implémentation choisi. Sauvegardé dans `.workflow/KEY/plan.md` + commentaire Jira |
+| **3. Implémentation** | `/implement-ticket KEY` | Crée la branche `KEY-slug` et lance l'agent d'implémentation (modèle choisi au plan). Le hook Stop lance typecheck + lint + tests et renvoie l'échec à l'agent (3 essais max). Une review à contexte vierge rend `APPROVE` ou `CHANGES_REQUESTED` (2 tours max) |
+| **4. PR** | `/pr KEY` | Push, PR GitHub (titre, effets de bord, tests, résumé du ticket), puis **une seule** mise à jour du ticket Jira. La PR reste relue et mergée par un humain |
+
+Aucune étape ne s'enchaîne seule : chaque commande demande un accord explicite avant d'agir sur Jira ou GitHub.
+
+Le ticket Jira suit le flux :
+
+| Moment | Jira |
 |:--|:--|
-| Plan validé | **En cours** + plan en commentaire |
-| PR créée | **En revue** + lien vers la PR |
+| Plan validé | Plan en commentaire |
+| PR créée | Commentaire avec le lien vers la PR + transition configurée (`JIRA_TRANSITION_AFTER_PR`, ex. **En revue**) |
 | PR mergée | **Terminé** |
+
+> **Garde-fou de phase** : le hook Stop n'agit que lorsque `.workflow/.phase` vaut `implement`. Une conversation normale n'est jamais bloquée. L'état local du workflow (`.workflow/`) n'est jamais versionné.
+>
+> Détail complet, correspondance des fichiers et points à vérifier à la première utilisation : [`.claude/workflow/README.md`](.claude/workflow/README.md).
 
 ## 🚀 Démarrage rapide
 
@@ -100,6 +117,20 @@ cd /chemin/du/projet
 **3. Brancher Jira et lancer votre agent**
 
 Suivez la ligne de votre agent dans [Agents compatibles](#-agents-compatibles). Indiquez ensuite votre projet Jira et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json) (fichier lu par tous les agents).
+
+**4. Activer le workflow complet (Claude Code)**
+
+```bash
+cp -r .claude/agents .claude/hooks .claude/scripts .claude/workflow .githooks docs/kb REVIEW.md /chemin/du/projet/   # si pas déjà copiés
+cd /chemin/du/projet
+bash .claude/workflow/install.sh
+```
+
+1. Renseignez [`.claude/workflow/config.env`](.claude/workflow/config.env) : au minimum `TEST_CMD` (et `LINT_CMD`, `TYPECHECK_CMD`), `JIRA_PROJECT_KEY`, `BASE_BRANCH`.
+2. Collez [`CLAUDE.workflow.snippet.md`](CLAUDE.workflow.snippet.md) dans le `CLAUDE.md` du projet.
+3. Remplissez `docs/kb/` (propriétaire et date obligatoires) et adaptez [`REVIEW.md`](REVIEW.md).
+4. Prérequis : connecteur Atlassian (MCP) pour Jira et `gh` authentifié pour GitHub. Chaque membre de l'équipe lance `install.sh` une fois après son clone.
+5. Redémarrez Claude Code : `/agents` doit lister `ticket-reader`, `code-explorer`, `implementer`, `reviewer`.
 
 ## 🤖 Agents compatibles
 
@@ -130,18 +161,30 @@ Mêmes noms pour tous les agents ; la façon de les lancer dépend de l'agent (v
 
 | Commande | Ce qu'elle fait | Statut |
 |:--|:--|:--:|
+**Le pipeline**
+
+| Commande | Ce qu'elle fait | Statut |
+|:--|:--|:--:|
 | `/create-ticket` | Crée un ticket guidé (bug, feature, tâche), vérifie la DoR et les doublons, puis le crée après validation | ✅ |
 | `/read-ticket` | Lit le ticket en direct et vérifie qu'il est prêt (DoR) | ✅ |
-| `/plan` | Explore le code et propose un plan au format fixe | 🚧 |
-| `/adr-create` | Documente une décision d'architecture | 🚧 |
-| `/pr` | Crée la PR au bon format, liée au ticket | 🚧 |
-| `/where-ticket` | Retrouve la branche et l'environnement d'un ticket | 📅 |
-| `/save-ticket` | Sauvegarde le contexte de travail en local | 📅 |
-| `/incident` | Affiche la procédure d'incident (lecture seule) | 📅 |
-| `/onboarding` | Résume le projet pour un nouvel arrivant | 📅 |
+| `/plan-ticket KEY` | Lit le ticket, explore le code et itère un plan avec vous (ADR, taille S/M/L, modèle) | 🚧 Claude Code |
+| `/implement-ticket KEY` | Exécute le plan validé : branche, implémentation, checks, review indépendante | 🚧 Claude Code |
+| `/pr KEY` | Crée la PR au bon format, liée au ticket, et met le ticket à jour | 🚧 Claude Code |
+
+**À la demande**
+
+| Commande | Ce qu'elle fait | Statut |
+|:--|:--|:--:|
+| `/adr-create` · `/adr-search` | Documente une décision d'architecture · retrouve une décision passée | 🚧 Claude Code |
+| `/where-ticket KEY` | Retrouve les environnements d'un ticket depuis ses commits (script déterministe, sans IA) | 🚧 Claude Code |
+| `/save-ticket KEY` | Sauvegarde le contexte de travail dans un journal local | 🚧 Claude Code |
+| `/questions` · `/environnement` | Répond sur le métier et les services voisins à partir de `docs/kb/` et des ADR | 🚧 Claude Code |
+| `/visual-design` | Rappelle le design system avant de toucher à l'UI | 🚧 Claude Code |
+| `/incident` | Affiche le runbook d'incident (lecture seule, aucune action en prod) | 🚧 Claude Code |
+| `/onboarding` | Résume le projet pour un nouvel arrivant | 🚧 Claude Code |
 | `/setup` | Installe l'environnement en une commande | 📅 |
 
-✅ disponible · 🚧 en cours · 📅 prévu
+✅ disponible · 🚧 en cours (pipeline Claude Code à valider sur un ticket réel) · 📅 prévu
 
 ## 🛡️ Garde-fous
 
@@ -149,10 +192,12 @@ Les règles importantes sont **imposées par la configuration**, pas seulement �
 
 | Garde-fou | Comment |
 |:--|:--|
-| Pas de commit sans ticket | Hook git `commit-msg` |
-| Pas de code cassé en review | `scripts/checks.sh` : tests, lint, typecheck, `npm audit`, gitleaks (3 essais max, puis la main au dev). Automatique dans Claude Code (hook Stop), lancé par l'agent ailleurs |
+| Pas de commit sans ticket | Hooks git `commit-msg` (refuse) et `prepare-commit-msg` (préfixe la clé depuis le nom de branche) |
+| Pas de code cassé en review | `scripts/checks.sh` : tests, lint, typecheck, `npm audit`, gitleaks (3 essais max, puis la main au dev). Automatique dans Claude Code (hooks Stop et SubagentStop pendant la phase `implement`), lancé par l'agent ailleurs |
+| Pas d'auto-validation | Review par un agent à contexte vierge (`REVIEW.md`), 2 tours max, puis la review humaine de la PR |
+| Pas de décision d'archi cachée | Les ADR se décident au plan avec vous ; l'agent d'implémentation s'arrête et remonte au lieu de trancher |
 | Pas de secret lu ou commité | Permissions `deny` sur `.env`, clés, certificats + gitleaks |
-| Pas de manœuvre destructive | `git push --force`, `reset --hard`, `npm publish` bloqués |
+| Pas de manœuvre destructive | `git push --force`, push direct sur `main`/`master`, `reset --hard`, `npm publish` bloqués |
 | Pas de merge sans humain | Branch protection GitHub |
 | Pas de données réelles | Règle `AGENTS.md`, vérifiée par la review |
 
@@ -179,9 +224,17 @@ ticket2pr/
 ├── CLAUDE.md                  Renvoie vers AGENTS.md
 ├── .agents/skills/            Procédures communes (source unique)
 ├── .claude/
-│   ├── settings.json          Hook Stop + permissions deny
+│   ├── settings.json          Hooks Stop/SubagentStop + permissions deny
 │   ├── ticket2pr.json         Projet Jira et correspondance des types
-│   └── skills/                Adaptateurs Claude Code → .agents/skills
+│   ├── skills/                Skills Claude Code (pipeline + à la demande)
+│   ├── agents/                ticket-reader, code-explorer, implementer, reviewer
+│   ├── hooks/                 stop-checks.sh, run-checks.sh
+│   ├── scripts/               where-ticket.sh
+│   └── workflow/              config.env, install.sh, README du workflow
+├── .githooks/                 commit-msg, prepare-commit-msg
+├── REVIEW.md                  Principes de review de l'agent reviewer
+├── CLAUDE.workflow.snippet.md Bloc à coller dans le CLAUDE.md du projet
+├── docs/kb/                   Base de connaissances (métier, environnements, runbooks)
 ├── .cursor/                   Commandes Cursor + MCP Jira
 ├── .codex/config.toml         MCP Jira pour Codex
 ├── .vscode/mcp.json           MCP Jira pour GitHub Copilot
@@ -204,8 +257,11 @@ ticket2pr/
 - [x] Compatibilité multi-agents : Claude Code, Codex, Cursor, GitHub Copilot ([ADR-0002](docs/adr/0002-compatibilite-multi-agents.md))
 - [ ] Vérifier chaque agent sur un ticket fictif ([test](docs/tests/multi-agents.md))
 - [ ] Accès Jira : valider le MCP officiel Atlassian, sinon MCP Ticket2PR minimal
-- [ ] `/plan`, `/pr`, agent de review, `/adr-create`
-- [ ] Commandes à la demande : `/where-ticket`, `/save-ticket`, `/incident`, `/onboarding`, `/setup`
+- [x] Workflow Claude Code : `/plan-ticket`, `/implement-ticket`, `/pr`, agents (lecture, exploration, implémentation, review), hooks de checks
+- [x] Commandes à la demande : `/adr-create`, `/adr-search`, `/where-ticket`, `/save-ticket`, `/questions`, `/environnement`, `/visual-design`, `/incident`, `/onboarding`
+- [ ] Valider le workflow sur un ticket réel (hook SubagentStop, modèle par ticket, noms des outils Jira : [points à vérifier](.claude/workflow/README.md))
+- [ ] Porter `/plan-ticket`, `/implement-ticket` et `/pr` vers `.agents/skills/` pour Codex, Cursor et Copilot
+- [ ] `/setup`
 - [ ] Pilote sur 3 à 5 vrais tickets (S, M, L)
 - [ ] Notifications Slack / Teams
 
