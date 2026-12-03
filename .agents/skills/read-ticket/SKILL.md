@@ -12,11 +12,15 @@ Lit un ticket Jira et rend un verdict DoR. Ne crée, ne commente et ne modifie r
 Une clé de ticket Jira (ex. `KAN-12`). Si le dev n'en donne pas, la lui demander.
 
 ## Étape 0 — Accéder au ticket
-Utiliser l'outil Jira disponible (MCP Atlassian ou équivalent) pour lire le ticket.
+Choisir la source selon la clé :
+- **Clé au préfixe de l'API de tickets** (`.agents/skills/_shared/ticket-api.sh prefix`, `INN` par défaut ; ex. `INN-269`) → ticket de l'API HTTP : `.agents/skills/_shared/ticket-api.sh read <CLÉ>` (JSON : fiche, commentaires, sous-tâches, historique). Le script lit `TICKET_API_URL`, `TICKET_API_MAIL` et `TICKET_API_PASSWORD` dans l'environnement (voir le README) ; ne jamais les demander ni les afficher.
+- **toute autre clé** (ex. `KAN-12`) → Jira, via l'outil Jira disponible (MCP Atlassian ou équivalent).
 
-**Si l'accès échoue** (aucun outil Jira, authentification expirée, ticket introuvable, droits insuffisants) :
+Avec l'API par défaut, un ticket n'a pas de champ « type » (le déduire du contenu, et le dire), les critères d'acceptation sont dans `acceptance` et le contexte dans `body`. Une autre API peut nommer ces champs autrement : lire ce que renvoie le script.
+
+**Si l'accès échoue** (aucun outil Jira, script ticket-api en erreur (`⚠️ Accès à l'API de tickets impossible : …` : API arrêtée, login refusé, 2FA, droits), authentification expirée, ticket introuvable, droits insuffisants) :
 1. Le dire clairement, en premier, avec la cause :
-   `⚠️ Accès Jira impossible : <cause>. Je n'ai pas pu lire <CLÉ>.`
+   `⚠️ Accès <Jira|à l'API de tickets> impossible : <cause>. Je n'ai pas pu lire <CLÉ>.`
 2. Ne **rien inventer** du contenu du ticket et ne pas passer au plan.
 3. Proposer deux options :
    - rétablir l'accès (section « Agents » du README : connexion du MCP Atlassian) ;

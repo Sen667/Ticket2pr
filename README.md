@@ -62,6 +62,18 @@ Toutes les procédures sont dans `.agents/skills/` et toutes les règles dans `A
 
 Jira inaccessible : l'agent le dit avec la cause, n'invente rien et propose le **mode manuel** (vous collez le ticket). Statut des tests de compatibilité : [`docs/tests/multi-agents.md`](docs/tests/multi-agents.md).
 
+## Tickets d'une API HTTP (à côté de Jira)
+
+`read-ticket` et `create-ticket` lisent et créent aussi les tickets d'un logiciel qui expose une API HTTP (login, lecture, création en JSON) : le skill choisit la source d'après le préfixe de la clé (`KAN-12` → Jira, `INN-269` → l'API). Accès par `.agents/skills/_shared/ticket-api.sh` ([ADR-0003](docs/adr/0003-source-tickets-api-http.md)). Définir dans votre shell (jamais dans le repo, ni dans la conversation) :
+
+```bash
+export TICKET_API_URL=http://localhost:4000/api/   # dev ; la prod demande un compte dédié
+export TICKET_API_MAIL=...                         # compte sans 2FA
+export TICKET_API_PASSWORD=...
+```
+
+Par défaut le script parle à l'API innodev. Pour un autre logiciel, régler (voir l'en-tête de `ticket-api.sh`) : `TICKET_API_KEY_PREFIX`, `TICKET_API_LOGIN_PATH`, `TICKET_API_LOGIN_USER_FIELD`, `TICKET_API_TOKEN_JQ`, `TICKET_API_READ_PATH` (avec `{ref}`), `TICKET_API_CREATE_PATH`, `TICKET_API_CREATE_REQUIRED`. Limite : login par identifiant + mot de passe, jeton `Bearer`. Prérequis : `curl` et `jq`. Tests, sur une API simulée : `bash .agents/skills/_shared/test/ticket-api.test.sh`.
+
 ## Garde-fous
 
 | Règle | Imposée par |
