@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Caches Ticket2PR (jamais source de vérité)
+.claude/.t2p-stop-attempts
+.claude/tickets/
+.claude/settings.local.json
+
+# Divers
+node_modules/
+.DS_Store
