@@ -11,7 +11,7 @@ de la création du ticket jusqu'à une PR propre, testée et documentée.
 
 ![Statut](https://img.shields.io/badge/statut-alpha-orange)
 ![Agents](https://img.shields.io/badge/agents-Claude_Code_·_Codex_·_Cursor_·_Copilot-6366F1)
-![Jira](https://img.shields.io/badge/tickets-Jira-0052CC)
+![Tickets](https://img.shields.io/badge/tickets-Jira_·_API_HTTP-0052CC)
 ![GitHub](https://img.shields.io/badge/PR-GitHub-181717)
 
 [Pourquoi](#-pourquoi) · [C'est quoi ?](#-cest-quoi-) · [Comment ça marche](#-comment-ça-marche) · [Démarrage rapide](#-démarrage-rapide) · [Agents compatibles](#-agents-compatibles) · [Commandes](#-commandes) · [Garde-fous](#-garde-fous) · [Feuille de route](#-feuille-de-route)
@@ -43,11 +43,11 @@ Ticket2PR n'est ni une application ni un seul skill : c'est un **kit pour agents
 | 📘 **Skills** | Disent à l'agent **quoi faire** et dans quel ordre | `.agents/skills/` : `read-ticket`, `create-ticket`… |
 | ⚙️ **Hooks** | Scripts automatiques, **sans IA**, déclenchés au bon moment | `commit-msg` (git), Hook Stop (checks) |
 | 📏 **Règles** | Ce que **tous les agents** doivent respecter | `AGENTS.md`, `standards/`, permissions `deny` |
-| 🔌 **MCP** | Donne à l'agent **les outils** pour agir sur Jira | MCP officiel Atlassian |
+| 🔌 **Accès aux tickets** | Donne à l'agent **les outils** pour lire et créer des tickets | MCP officiel Atlassian pour Jira · script `ticket-api.sh` pour une API HTTP (votre propre logiciel) |
 
-> **En une phrase :** les skills savent *quoi* faire, le MCP permet de *le faire* dans Jira, les hooks et les règles garantissent que c'est *bien fait*.
+> **En une phrase :** les skills savent *quoi* faire, le MCP ou le script permet de *le faire* dans votre outil de tickets, les hooks et les règles garantissent que c'est *bien fait*.
 
-Si le MCP officiel d'Atlassian ne couvre pas tous les besoins, Ticket2PR embarquera son propre MCP minimal (`get_ticket`, `update_status`, `comment`), qui permettra aussi de brancher un autre outil de ticketing plus tard.
+Deux sources de tickets coexistent : **Jira** (clés comme `KAN-12`) et **n'importe quel logiciel avec une API HTTP** (clés comme `INN-269`, voir [Tickets d'une API HTTP](#tickets-dune-api-http-ex-clés-inn-n)). Le skill choisit la source d'après le préfixe de la clé. Si le MCP officiel d'Atlassian ne couvre pas tous les besoins, Ticket2PR pourra embarquer son propre MCP minimal (`get_ticket`, `update_status`, `comment`).
 
 ## 🔄 Comment ça marche
 
@@ -99,7 +99,7 @@ Le ticket Jira suit le flux :
 
 ## 🚀 Démarrage rapide
 
-**Prérequis :** Git, Node.js, un accès Jira et l'un des agents de la section [Agents compatibles](#-agents-compatibles). [gitleaks](https://github.com/gitleaks/gitleaks) est recommandé pour le scan des secrets.
+**Prérequis :** Git, Node.js, un accès Jira **ou** à l'API HTTP de votre outil de tickets (`curl` et `jq` pour ce second cas), et l'un des agents de la section [Agents compatibles](#-agents-compatibles). [gitleaks](https://github.com/gitleaks/gitleaks) est recommandé pour le scan des secrets.
 
 **1. Copier le kit dans votre projet**
 
@@ -114,9 +114,10 @@ cd /chemin/du/projet
 ./scripts/install-hooks.sh
 ```
 
-**3. Brancher Jira et lancer votre agent**
+**3. Brancher votre outil de tickets et lancer votre agent**
 
-Suivez la ligne de votre agent dans [Agents compatibles](#-agents-compatibles). Indiquez ensuite votre projet Jira et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json) (fichier lu par tous les agents).
+- **Jira** : suivez la ligne de votre agent dans [Agents compatibles](#-agents-compatibles), puis indiquez votre projet et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json) (fichier lu par tous les agents).
+- **Votre propre logiciel (API HTTP)** : définissez les variables `TICKET_API_*` de la section [Tickets d'une API HTTP](#tickets-dune-api-http-ex-clés-inn-n), sans modifier le script.
 
 **4. Activer le workflow complet (Claude Code)**
 
@@ -148,6 +149,20 @@ Toutes les procédures vivent dans **`.agents/skills/`** et toutes les règles d
 - le hook git `commit-msg` refuse un commit sans clé de ticket ;
 - le plan doit être validé avant d'implémenter, et un accord explicite est demandé avant de créer un ticket ou une PR, de commenter Jira ou d'envoyer un message ;
 - si Jira est inaccessible, la procédure le dit avec la cause, n'invente rien et propose le **mode manuel** : vous collez le contenu du ticket dans la conversation.
+
+### Tickets d'une API HTTP (ex. clés `INN-<n>`)
+
+Les skills `read-ticket` et `create-ticket` lisent et créent aussi les tickets d'un logiciel qui expose une API HTTP (login, lecture, création en JSON), via `.agents/skills/_shared/ticket-api.sh` (ADR-0003). Définir dans votre shell (jamais dans le repo, ni dans la conversation) :
+
+```bash
+export TICKET_API_URL=http://localhost:4000/api/   # dev ; la prod demande un compte dédié
+export TICKET_API_MAIL=...                         # compte sans 2FA
+export TICKET_API_PASSWORD=...
+```
+
+Par défaut le script parle à l'API innodev. Pour un autre logiciel, régler (voir l'en-tête de `ticket-api.sh`) : `TICKET_API_KEY_PREFIX`, `TICKET_API_LOGIN_PATH`, `TICKET_API_LOGIN_USER_FIELD`, `TICKET_API_TOKEN_JQ`, `TICKET_API_READ_PATH` (avec `{ref}`), `TICKET_API_CREATE_PATH`, `TICKET_API_CREATE_REQUIRED`. Limite : login par identifiant + mot de passe, jeton `Bearer`.
+
+Prérequis : l'API tourne, `jq` est installé. Tests du script, sur une API simulée : `bash .agents/skills/_shared/test/ticket-api.test.sh`.
 
 > **État des vérifications** : la configuration est en place pour les quatre agents, mais chacun doit encore passer le [test de compatibilité](docs/tests/multi-agents.md) sur un ticket fictif avant d'être marqué ✅ vérifié.
 >
@@ -223,6 +238,7 @@ ticket2pr/
 ├── AGENTS.md                  Règles communes pour tous les agents IA
 ├── CLAUDE.md                  Renvoie vers AGENTS.md
 ├── .agents/skills/            Procédures communes (source unique)
+│   └── _shared/               ticket-api.sh (accès à une API de tickets HTTP) + tests sur API simulée
 ├── .claude/
 │   ├── settings.json          Hooks Stop/SubagentStop + permissions deny
 │   ├── ticket2pr.json         Projet Jira et correspondance des types
@@ -255,6 +271,8 @@ ticket2pr/
 - [x] Standards, templates et `AGENTS.md`
 - [x] `/read-ticket`, `/create-ticket`
 - [x] Compatibilité multi-agents : Claude Code, Codex, Cursor, GitHub Copilot ([ADR-0002](docs/adr/0002-compatibilite-multi-agents.md))
+- [x] Tickets d'une API HTTP générique à côté de Jira : lecture et création, tests sur API simulée ([ADR-0003](docs/adr/0003-source-tickets-api-http.md))
+- [ ] Vérifier `ticket-api.sh` sur une vraie API (login, lecture, création) et ajouter commentaire / changement de statut si besoin
 - [ ] Vérifier chaque agent sur un ticket fictif ([test](docs/tests/multi-agents.md))
 - [ ] Accès Jira : valider le MCP officiel Atlassian, sinon MCP Ticket2PR minimal
 - [x] Workflow Claude Code : `/plan-ticket`, `/implement-ticket`, `/pr`, agents (lecture, exploration, implémentation, review), hooks de checks

@@ -23,6 +23,14 @@ Lire `.claude/ticket2pr.json` :
 
 Si le fichier est absent ou un type introuvable, récupérer via l'outil Jira la liste des types du projet et demander au dev lequel utiliser.
 
+### Destination : Jira ou API de tickets
+Jira par défaut. Si le dev demande un ticket de **l'API de tickets** (clés au préfixe donné par `.agents/skills/_shared/ticket-api.sh prefix`, `INN` par défaut), les étapes 1 à 6 sont identiques (même template, mêmes AC, même brouillon) et l'étape 7 change :
+- avec l'API par défaut, un ticket n'a **pas de champ type** : garder le type dans le titre (`[Bug]`, `[Feature]`, `[Tâche]`) et mettre la description du template dans `body`, les AC dans `acceptance` ;
+- champs **obligatoires** (par défaut `project_id`, `title`, `assignee_user_id` ; réglable par `TICKET_API_CREATE_REQUIRED`) : les lister avec `.agents/skills/_shared/ticket-api.sh get admin/projects` et `get admin/users`, puis les faire choisir au dev. Ne jamais en deviner un ;
+- doublons : `get 'admin/tasks?t.title$contains=<mot>'` ;
+- priorité, date d'échéance : seulement si le dev les a donnés ;
+- variables d'environnement `TICKET_API_*` : voir le README, ne jamais les demander ni les afficher.
+
 ## Étapes
 
 ### 1. Identifier le type
@@ -83,9 +91,11 @@ Puis demander : **« Je crée ce ticket dans Jira ? (oui / modifier / annuler) �
 ### 7. Créer le ticket (après « oui » uniquement)
 Via l'outil Jira : projet, type, titre, description. Ne renseigner l'assigné, la priorité, les labels ou le sprint que si le dev l'a demandé.
 
-Afficher ensuite la clé et le lien du ticket créé, et proposer la suite :
+Pour un ticket de l'API : écrire le JSON (`project_id`, `title`, `assignee_user_id`, `body`, `acceptance`, + `priority`/`due_date` si demandés) dans un fichier temporaire hors du repo, puis `.agents/skills/_shared/ticket-api.sh create <fichier>`. La clé à annoncer est le champ `ref` de la réponse.
+
+Afficher ensuite la clé et le lien du ticket créé (pour l'API : la clé seule, sauf si elle renvoie une URL), et proposer la suite :
 - ticket prêt → `read-ticket <CLÉ>` pour le prendre, puis un plan au format `standards/templates/plan.md` ;
 - ticket avec des « À préciser » → le transmettre au PO avant de le développer.
 
-## Si l'accès à Jira échoue
-Le dire clairement, avec la cause (`⚠️ Accès Jira impossible : <cause>`). Ne pas réessayer en boucle et ne **jamais** annoncer un ticket comme créé sans clé renvoyée par Jira. Afficher le brouillon final en Markdown pour que le dev puisse le coller dans Jira à la main, et indiquer comment reconnecter le MCP Atlassian (section « Agents compatibles » du README).
+## Si l'accès à Jira (ou à l'API de tickets) échoue
+Le dire clairement, avec la cause (`⚠️ Accès Jira impossible : <cause>` ou le message `⚠️ Accès à l'API de tickets impossible : …` du script). Ne pas réessayer en boucle et ne **jamais** annoncer un ticket comme créé sans clé renvoyée par Jira. Afficher le brouillon final en Markdown pour que le dev puisse le coller dans Jira à la main, et indiquer comment reconnecter le MCP Atlassian (section « Agents compatibles » du README).
