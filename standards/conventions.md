@@ -2,7 +2,7 @@
 
 ## Tickets
 
-- Clé Jira au format `PROJ-123`.
+- Clé Jira au format `PROJ-123` (projet Jira actuel : `KAN`, ex. `KAN-1`).
 - Types : **bug**, **feature**, **tâche technique**. Chaque type a son template dans `templates/`.
 - Definition of Ready (DoR) : un ticket est prêt quand il a un titre clair, un contexte, des critères d'acceptation **testables** (et des étapes de reproduction pour un bug).
 

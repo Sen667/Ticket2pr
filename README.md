@@ -97,29 +97,30 @@ cd /chemin/du/projet
 ./scripts/install-hooks.sh
 ```
 
-**3. Configurer l'accès Jira** (variables d'environnement, jamais dans le repo)
+**3. Brancher Jira** (MCP officiel Atlassian, connexion par votre compte : aucun token à stocker)
 
 ```bash
-export JIRA_BASE_URL="https://votre-instance.atlassian.net"
-export JIRA_EMAIL="prenom.nom@exemple.fr"
-export JIRA_API_TOKEN="…"   # token personnel, droits minimaux
+claude mcp add --transport http atlassian https://mcp.atlassian.com/v1/mcp/authv2
 ```
 
-**4. Lancer Claude Code et prendre un ticket**
+Puis, dans Claude Code, lancez `/mcp` pour vous authentifier. Indiquez enfin votre projet Jira et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json).
+
+**4. Lancer Claude Code**
 
 ```text
-/read-ticket TMS-142
+/create-ticket l'export PDF de la lettre de voiture échoue au-delà de 10 lignes
+/read-ticket KAN-1
 ```
 
 ## 🧭 Commandes
 
 | Commande | Ce qu'elle fait | Statut |
 |:--|:--|:--:|
+| `/create-ticket` | Crée un ticket guidé (bug, feature, tâche), vérifie la DoR et les doublons, puis le crée après validation | ✅ |
 | `/read-ticket` | Lit le ticket en direct et vérifie qu'il est prêt (DoR) | ✅ |
 | `/plan` | Explore le code et propose un plan au format fixe | 🚧 |
 | `/adr-create` | Documente une décision d'architecture | 🚧 |
 | `/pr` | Crée la PR au bon format, liée au ticket | 🚧 |
-| `/create-ticket` | Crée un ticket guidé selon son type | 🚧 |
 | `/where-ticket` | Retrouve la branche et l'environnement d'un ticket | 📅 |
 | `/save-ticket` | Sauvegarde le contexte de travail en local | 📅 |
 | `/incident` | Affiche la procédure d'incident (lecture seule) | 📅 |
@@ -164,6 +165,7 @@ ticket2pr/
 ├── CLAUDE.md                  Renvoie vers AGENTS.md
 ├── .claude/
 │   ├── settings.json          Hook Stop + permissions deny
+│   ├── ticket2pr.json         Projet Jira et correspondance des types
 │   └── skills/                Les commandes du workflow
 ├── standards/
 │   ├── conventions.md         Tickets, branches, commits, tailles, doc
@@ -179,9 +181,9 @@ ticket2pr/
 
 - [x] Socle automatique : hook commit, checks, permissions, template de PR
 - [x] Standards, templates et `AGENTS.md`
-- [x] `/read-ticket`
+- [x] `/read-ticket`, `/create-ticket`
 - [ ] Accès Jira : valider le MCP officiel Atlassian, sinon MCP Ticket2PR minimal
-- [ ] `/plan`, `/pr`, agent de review, `/create-ticket`, `/adr-create`
+- [ ] `/plan`, `/pr`, agent de review, `/adr-create`
 - [ ] Commandes à la demande : `/where-ticket`, `/save-ticket`, `/incident`, `/onboarding`, `/setup`
 - [ ] Pilote sur 3 à 5 vrais tickets (S, M, L)
 - [ ] Notifications Slack / Teams

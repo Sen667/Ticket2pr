@@ -1,0 +1,10 @@
+{
+  "jira": {
+    "projectKey": "KAN",
+    "issueTypes": {
+      "bug": "Bug",
+      "feature": "Story",
+      "tache": "Task"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+---
+name: create-ticket
+description: Crée un ticket Jira bien rédigé (bug, feature ou tâche) en guidant le dev, selon les templates de l'équipe, et ne le crée qu'après sa validation. À utiliser quand le dev veut créer, ouvrir ou rédiger un ticket, ou décrit un besoin ou un bug à tracer.
+---
+
+# /create-ticket — créer un ticket prêt à être développé
+
+Objectif : un ticket qui passe la Definition of Ready (DoR) du premier coup, au format de l'équipe, sans aucune donnée réelle.
+
+**Règle d'or : rien n'est créé dans Jira sans un « oui » explicite du dev.**
+
+## Entrée
+
+Ce que le dev a écrit après la commande (ex. `/create-ticket l'export PDF de la CMR plante quand il y a plus de 10 lignes`), ou rien. S'il n'a rien écrit, lui demander en une phrase ce qu'il veut tracer.
+
+## Configuration
+
+Lire `.claude/ticket2pr.json` :
+- `jira.projectKey` : projet Jira par défaut (ex. `KAN`) ;
+- `jira.issueTypes` : correspondance entre nos types (`bug`, `feature`, `tache`) et les types Jira de l'instance.
+
+Si le fichier est absent ou un type introuvable, récupérer via l'outil Jira la liste des types du projet et demander au dev lequel utiliser.
+
+## Étapes
+
+### 1. Identifier le type
+- **bug** : quelque chose qui marchait ou devrait marcher ne marche pas.
+- **feature** : un nouveau besoin utilisateur.
+- **tâche** : travail technique sans changement visible (montée de version, dette, outillage).
+
+Si c'est ambigu, demander. Ne pas deviner.
+
+### 2. Charger le template
+`standards/templates/ticket-bug.md`, `ticket-feature.md` ou `ticket-task.md`.
+
+### 3. Compléter avec le dev
+Remplir le template avec ce que le dev a déjà dit, puis poser **en une seule fois** les questions sur ce qui manque vraiment (3 à 5 questions maximum). Exemples :
+- Bug : environnement ? étapes exactes ? résultat obtenu vs attendu ? fréquence, nombre d'utilisateurs touchés ?
+- Feature : pour qui ? quel problème métier ? qu'est-ce qui est hors scope ?
+- Tâche : pourquoi maintenant ? quels modules impactés ?
+
+Si le dev ne sait pas, noter « À préciser » plutôt qu'inventer.
+
+### 4. Rédiger les critères d'acceptation
+Format « Étant donné… quand… alors… ». Chaque critère doit être **testable** : on peut écrire un test qui passe ou échoue.
+
+| ❌ Pas testable | ✅ Testable |
+|---|---|
+| L'export doit être rapide | Étant donné une lettre de voiture de 50 lignes, quand j'exporte en PDF, alors le fichier est généré en moins de 3 s |
+| Gérer les erreurs | Étant donné un ordre de transport sans adresse de livraison, quand je valide, alors un message indique le champ manquant et rien n'est enregistré |
+
+Pour un bug, toujours inclure : « Un test de non-régression couvre le cas ».
+
+### 5. Contrôler avant de proposer
+- **DoR** (voir `standards/conventions.md`) : titre clair, contexte, AC testables, et pour un bug, étapes de reproduction + résultat obtenu + résultat attendu.
+- **Données réelles** : si le dev a donné des noms de clients ou de conducteurs, des immatriculations, des adresses, des tarifs ou des numéros de facture réels, les remplacer par des valeurs fictives (ex. « Transports Exemple », `AA-123-AA`) et le signaler au dev.
+- **Secrets** : si une clé, un token ou un mot de passe apparaît, ne jamais le recopier ; alerter le dev et lui recommander de le révoquer.
+- **Doublons** : chercher dans le projet Jira les tickets ouverts aux mots-clés proches (via l'outil Jira). S'il y en a, les lister avec leur clé et demander si on crée quand même.
+- **Taille pressentie** : S / M / L selon le tableau de `standards/conventions.md` (le dev décidera au plan).
+
+### 6. Présenter le brouillon
+Afficher exactement ce qui sera créé :
+
+```
+Projet : KAN        Type Jira : Bug        Taille pressentie : S
+Titre  : L'export PDF de la lettre de voiture échoue au-delà de 10 lignes
+
+<description complète, au format du template>
+
+Doublons possibles : aucun | KAN-12 « … »
+Données remplacées : aucune | 2 noms de clients remplacés par des valeurs fictives
+DoR : ✅
+```
+
+Le titre Jira ne reprend pas le préfixe `[Bug]` / `[Feature]` du template : le type est déjà porté par le champ Jira.
+
+Puis demander : **« Je crée ce ticket dans Jira ? (oui / modifier / annuler) »**
+- **modifier** : appliquer les changements demandés et représenter le brouillon ;
+- **annuler** : ne rien créer ; proposer de sauvegarder le brouillon en local si le dev le souhaite.
+
+### 7. Créer le ticket (après « oui » uniquement)
+Via l'outil Jira : projet, type, titre, description. Ne renseigner l'assigné, la priorité, les labels ou le sprint que si le dev l'a demandé.
+
+Afficher ensuite la clé et le lien du ticket créé, et proposer la suite :
+- ticket prêt → `/read-ticket <CLÉ>` pour le prendre, puis `/plan` ;
+- ticket avec des « À préciser » → le transmettre au PO avant de le développer.
+
+## Si l'outil Jira ne répond pas
+Ne pas réessayer en boucle. Afficher le brouillon final en Markdown pour que le dev puisse le coller dans Jira à la main, et indiquer que le MCP Atlassian doit être connecté (`/mcp`).
