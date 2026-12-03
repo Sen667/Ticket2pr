@@ -1,0 +1,4 @@
+# Ticket2PR — serveur MCP Jira pour Codex (chargé uniquement si le projet est approuvé dans Codex).
+# Authentification : `codex mcp login atlassian` (connexion par votre compte, aucun token stocké ici).
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v1/mcp/authv2"

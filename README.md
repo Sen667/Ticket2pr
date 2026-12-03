@@ -10,11 +10,11 @@ Une méthode et des agents IA qui accompagnent chaque dev, nouvel arrivant compr
 de la création du ticket jusqu'à une PR propre, testée et documentée.
 
 ![Statut](https://img.shields.io/badge/statut-alpha-orange)
-![Claude Code](https://img.shields.io/badge/Claude_Code-skills_%26_hooks-6366F1)
+![Agents](https://img.shields.io/badge/agents-Claude_Code_·_Codex_·_Cursor_·_Copilot-6366F1)
 ![Jira](https://img.shields.io/badge/tickets-Jira-0052CC)
 ![GitHub](https://img.shields.io/badge/PR-GitHub-181717)
 
-[Pourquoi](#-pourquoi) · [C'est quoi ?](#-cest-quoi-) · [Comment ça marche](#-comment-ça-marche) · [Démarrage rapide](#-démarrage-rapide) · [Commandes](#-commandes) · [Garde-fous](#-garde-fous) · [Feuille de route](#-feuille-de-route)
+[Pourquoi](#-pourquoi) · [C'est quoi ?](#-cest-quoi-) · [Comment ça marche](#-comment-ça-marche) · [Démarrage rapide](#-démarrage-rapide) · [Agents compatibles](#-agents-compatibles) · [Commandes](#-commandes) · [Garde-fous](#-garde-fous) · [Feuille de route](#-feuille-de-route)
 
 </div>
 
@@ -36,14 +36,14 @@ Ticket2PR donne **un chemin commun** :
 
 ## 🧩 C'est quoi ?
 
-Ticket2PR n'est ni une application ni un seul skill : c'est un **kit pour Claude Code** qui assemble quatre briques.
+Ticket2PR n'est ni une application ni un seul skill : c'est un **kit pour agents de code** (Claude Code, Codex, Cursor, GitHub Copilot) qui assemble quatre briques.
 
 | Brique | Rôle | Dans Ticket2PR |
 |:--|:--|:--|
-| 📘 **Skills** | Disent à Claude **quoi faire** et dans quel ordre | `/read-ticket`, `/plan`, `/pr`… |
+| 📘 **Skills** | Disent à l'agent **quoi faire** et dans quel ordre | `.agents/skills/` : `read-ticket`, `create-ticket`… |
 | ⚙️ **Hooks** | Scripts automatiques, **sans IA**, déclenchés au bon moment | `commit-msg` (git), Hook Stop (checks) |
 | 📏 **Règles** | Ce que **tous les agents** doivent respecter | `AGENTS.md`, `standards/`, permissions `deny` |
-| 🔌 **MCP** | Donne à Claude **les outils** pour agir sur Jira | MCP officiel Atlassian *(à valider)* |
+| 🔌 **MCP** | Donne à l'agent **les outils** pour agir sur Jira | MCP officiel Atlassian |
 
 > **En une phrase :** les skills savent *quoi* faire, le MCP permet de *le faire* dans Jira, les hooks et les règles garantissent que c'est *bien fait*.
 
@@ -82,12 +82,12 @@ Le ticket Jira suit automatiquement le flux :
 
 ## 🚀 Démarrage rapide
 
-**Prérequis :** Git, Node.js, [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), un accès Jira et un MCP Jira connecté à Claude Code (le MCP officiel Atlassian, par exemple). [gitleaks](https://github.com/gitleaks/gitleaks) est recommandé pour le scan des secrets.
+**Prérequis :** Git, Node.js, un accès Jira et l'un des agents de la section [Agents compatibles](#-agents-compatibles). [gitleaks](https://github.com/gitleaks/gitleaks) est recommandé pour le scan des secrets.
 
 **1. Copier le kit dans votre projet**
 
 ```bash
-cp -r .claude AGENTS.md CLAUDE.md standards hooks scripts .github /chemin/du/projet/
+cp -r .agents .claude .cursor .codex .vscode .github AGENTS.md CLAUDE.md standards hooks scripts /chemin/du/projet/
 ```
 
 **2. Installer le hook git**
@@ -97,22 +97,36 @@ cd /chemin/du/projet
 ./scripts/install-hooks.sh
 ```
 
-**3. Brancher Jira** (MCP officiel Atlassian, connexion par votre compte : aucun token à stocker)
+**3. Brancher Jira et lancer votre agent**
 
-```bash
-claude mcp add --transport http atlassian https://mcp.atlassian.com/v1/mcp/authv2
-```
+Suivez la ligne de votre agent dans [Agents compatibles](#-agents-compatibles). Indiquez ensuite votre projet Jira et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json) (fichier lu par tous les agents).
 
-Puis, dans Claude Code, lancez `/mcp` pour vous authentifier. Indiquez enfin votre projet Jira et vos types de tickets dans [`.claude/ticket2pr.json`](.claude/ticket2pr.json).
+## 🤖 Agents compatibles
 
-**4. Lancer Claude Code**
+Toutes les procédures vivent dans **`.agents/skills/`** et toutes les règles dans **`AGENTS.md`** : chaque agent suit le même chemin, avec les mêmes validations humaines. L'accès à Jira passe par le **MCP officiel Atlassian** (connexion par votre compte, aucun token dans le repo).
 
-```text
-/create-ticket l'export PDF de la lettre de voiture échoue au-delà de 10 lignes
-/read-ticket KAN-1
-```
+| Agent | Brancher Jira | Lancer une procédure | Checks avant de rendre la main |
+|:--|:--|:--|:--|
+| **Claude Code** | `claude mcp add --transport http atlassian https://mcp.atlassian.com/v1/mcp/authv2`, puis `/mcp` pour se connecter | `/read-ticket KAN-1`, `/create-ticket …` | ⚙️ Automatiques (hook Stop) |
+| **Codex** | Déjà déclaré dans `.codex/config.toml` (projet approuvé dans Codex), puis `codex mcp login atlassian` | Mentionner le skill avec `$read-ticket KAN-1`, ou le choisir via `/skills` | ✋ L'agent lance `./scripts/checks.sh` (consigne `AGENTS.md`) |
+| **Cursor** | Déjà déclaré dans `.cursor/mcp.json` : activer le serveur et se connecter dans les réglages MCP | `/read-ticket KAN-1`, `/create-ticket …` (`.cursor/commands/`) | ✋ L'agent lance `./scripts/checks.sh` |
+| **GitHub Copilot** (VS Code, mode agent) | Déjà déclaré dans `.vscode/mcp.json` : démarrer le serveur, la connexion s'ouvre dans le navigateur | Demander « read-ticket KAN-1 » ou choisir le skill via `/skills` | ✋ L'agent lance `./scripts/checks.sh` |
+| **Autre agent** | Selon l'agent, avec l'URL `https://mcp.atlassian.com/v1/mcp/authv2` | Lui demander de lire `AGENTS.md`, puis de suivre `.agents/skills/read-ticket/SKILL.md` | ✋ Lancer `./scripts/checks.sh` à la main |
+
+**Partout, quel que soit l'agent :**
+- le hook git `commit-msg` refuse un commit sans clé de ticket ;
+- le plan doit être validé avant d'implémenter, et un accord explicite est demandé avant de créer un ticket ou une PR, de commenter Jira ou d'envoyer un message ;
+- si Jira est inaccessible, la procédure le dit avec la cause, n'invente rien et propose le **mode manuel** : vous collez le contenu du ticket dans la conversation.
+
+> **État des vérifications** : la configuration est en place pour les quatre agents, mais chacun doit encore passer le [test de compatibilité](docs/tests/multi-agents.md) sur un ticket fictif avant d'être marqué ✅ vérifié.
+>
+> | Claude Code | Codex | Cursor | GitHub Copilot |
+> |:--:|:--:|:--:|:--:|
+> | 🔍 à vérifier | 🔍 à vérifier | 🔍 à vérifier | 🔍 à vérifier |
 
 ## 🧭 Commandes
+
+Mêmes noms pour tous les agents ; la façon de les lancer dépend de l'agent (voir [Agents compatibles](#-agents-compatibles)).
 
 | Commande | Ce qu'elle fait | Statut |
 |:--|:--|:--:|
@@ -136,7 +150,7 @@ Les règles importantes sont **imposées par la configuration**, pas seulement �
 | Garde-fou | Comment |
 |:--|:--|
 | Pas de commit sans ticket | Hook git `commit-msg` |
-| Pas de code cassé en review | Hook Stop : tests, lint, typecheck, `npm audit`, gitleaks (3 essais max, puis la main au dev) |
+| Pas de code cassé en review | `scripts/checks.sh` : tests, lint, typecheck, `npm audit`, gitleaks (3 essais max, puis la main au dev). Automatique dans Claude Code (hook Stop), lancé par l'agent ailleurs |
 | Pas de secret lu ou commité | Permissions `deny` sur `.env`, clés, certificats + gitleaks |
 | Pas de manœuvre destructive | `git push --force`, `reset --hard`, `npm publish` bloqués |
 | Pas de merge sans humain | Branch protection GitHub |
@@ -163,10 +177,14 @@ Tout le détail : [`standards/conventions.md`](standards/conventions.md)
 ticket2pr/
 ├── AGENTS.md                  Règles communes pour tous les agents IA
 ├── CLAUDE.md                  Renvoie vers AGENTS.md
+├── .agents/skills/            Procédures communes (source unique)
 ├── .claude/
 │   ├── settings.json          Hook Stop + permissions deny
 │   ├── ticket2pr.json         Projet Jira et correspondance des types
-│   └── skills/                Les commandes du workflow
+│   └── skills/                Adaptateurs Claude Code → .agents/skills
+├── .cursor/                   Commandes Cursor + MCP Jira
+├── .codex/config.toml         MCP Jira pour Codex
+├── .vscode/mcp.json           MCP Jira pour GitHub Copilot
 ├── standards/
 │   ├── conventions.md         Tickets, branches, commits, tailles, doc
 │   ├── review-grid.md         Grille de relecture (bloquant → détail)
@@ -174,7 +192,8 @@ ticket2pr/
 ├── hooks/commit-msg           Clé de ticket obligatoire
 ├── scripts/                   Checks, hook Stop, installation
 ├── docs/adr/                  Décisions d'architecture
-└── .github/                   Template de PR
+├── docs/tests/                Test de compatibilité multi-agents
+└── .github/                   Template de PR + instructions Copilot
 ```
 
 ## 🗺️ Feuille de route
@@ -182,6 +201,8 @@ ticket2pr/
 - [x] Socle automatique : hook commit, checks, permissions, template de PR
 - [x] Standards, templates et `AGENTS.md`
 - [x] `/read-ticket`, `/create-ticket`
+- [x] Compatibilité multi-agents : Claude Code, Codex, Cursor, GitHub Copilot ([ADR-0002](docs/adr/0002-compatibilite-multi-agents.md))
+- [ ] Vérifier chaque agent sur un ticket fictif ([test](docs/tests/multi-agents.md))
 - [ ] Accès Jira : valider le MCP officiel Atlassian, sinon MCP Ticket2PR minimal
 - [ ] `/plan`, `/pr`, agent de review, `/adr-create`
 - [ ] Commandes à la demande : `/where-ticket`, `/save-ticket`, `/incident`, `/onboarding`, `/setup`
