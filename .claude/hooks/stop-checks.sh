@@ -16,7 +16,7 @@ agent="$(printf '%s' "$INPUT" | grep -o '"agent_type"[[:space:]]*:[[:space:]]*"[
 if [ -n "$agent" ] && [ "$agent" != "implementer" ]; then exit 0; fi
 
 # shellcheck disable=SC1091
-source .claude/workflow/config.env 2>/dev/null
+source .ticket2pr/config.env 2>/dev/null
 base="${BASE_BRANCH:-main}"
 
 # Rien à vérifier s'il n'y a ni changement local ni commit en avance sur la base.
@@ -29,7 +29,7 @@ n=$(( $(cat .workflow/.checks-attempts 2>/dev/null || echo 0) + 1 ))
 echo "$n" > .workflow/.checks-attempts
 max="${CHECKS_MAX_ATTEMPTS:-3}"
 
-out="$(bash .claude/hooks/run-checks.sh 2>&1)"
+out="$(bash scripts/checks.sh 2>&1)"
 rc=$?
 
 if [ "$rc" -eq 0 ]; then

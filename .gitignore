@@ -1,14 +1,27 @@
 # Secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+*.p12
 
-# Caches Ticket2PR (jamais source de vérité)
-.claude/.t2p-stop-attempts
-.claude/tickets/
+# État local Ticket2PR / agents (jamais source de vérité)
+.workflow/
 .claude/settings.local.json
+.claude/worktrees/
+.codex/auth.json
+.cursor/*.local.*
+CLAUDE.local.md
 
-# Divers
+# Dépendances, builds, rapports
 node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Éditeurs et OS
+.idea/
 .DS_Store
+Thumbs.db

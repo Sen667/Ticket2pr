@@ -8,7 +8,7 @@ key="${1:-}"
 ROOT="$(git rev-parse --show-toplevel)" || exit 1
 cd "$ROOT" || exit 1
 # shellcheck disable=SC1091
-source .claude/workflow/config.env 2>/dev/null
+source .ticket2pr/config.env 2>/dev/null
 
 git fetch --quiet --all --tags 2>/dev/null || echo "(fetch impossible : résultat basé sur les références locales)" >&2
 
@@ -17,7 +17,7 @@ commits="$(git log --all --extended-regexp --grep="$pattern" --format='%h')"
 
 if [ -z "$commits" ]; then
   echo "Aucun commit trouvé pour $key."
-  echo "Rappel : le numéro de ticket doit figurer dans le message de commit (hook commit-msg)."
+  echo "Rappel : le numéro de ticket doit figurer dans le message de commit (`type(KEY): message`)."
   exit 0
 fi
 

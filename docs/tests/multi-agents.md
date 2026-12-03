@@ -35,3 +35,13 @@ Noter sa clé (ex. `KAN-99`).
 | GitHub Copilot (VS Code) | | | | | | | | | | à tester |
 
 Un agent est « ✅ vérifié » quand les 6 scénarios passent. Mettre ensuite à jour le tableau « Agents compatibles » du README.
+
+## Points à vérifier sur le flux complet Claude Code (`plan-ticket` → `implement-ticket` → `pr`)
+
+Non testés à ce jour, à valider sur un ticket réel de taille S :
+
+1. **Hook `SubagentStop`** : provoquer un test KO pendant `/implement-ticket` ; l'agent doit être renvoyé corriger. Sinon, vérifier `/hooks`.
+2. **Paramètre `model`** : le modèle de `implementer` doit correspondre au champ `modele` de `.workflow/<KEY>/plan.md`.
+3. **Effort sur Haiku** : la ligne `effort: medium` de `.claude/agents/code-explorer.md` est commentée ; la décommenter et vérifier que `/agents` n'affiche pas d'erreur.
+4. **Noms des outils Jira** : les skills et agents utilisent `getJiraIssue`, `listJiraIssueComments`, `createJiraIssue`, `addOrEditJiraIssueComment`, `transitionJiraIssue`. Adapter si le connecteur en expose d'autres.
+5. **Windows** : les scripts sont en bash ; utiliser Git Bash ou WSL.

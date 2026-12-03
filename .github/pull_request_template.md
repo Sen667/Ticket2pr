@@ -1,16 +1,29 @@
 ## Ticket
-<CLE-TICKET> — <lien Jira>
+<KEY> : <titre> · <lien Jira>
 
-## Ce que fait cette PR
-<Résumé en 2-3 lignes, orienté résultat.>
+## Résumé
+<2 à 4 lignes : ce qui change et pourquoi, en langage métier.>
 
 ## Critères d'acceptation
-| AC | Test | ✅ |
+| AC | Preuve (test ou fichier:ligne) | ✅ |
 |---|---|---|
 | AC1 : … | `chemin/du/test` | |
 
-## Effets de bord / risques
-- 
+## Effets de bord et points d'attention
+- <effet de bord, migration, configuration, compatibilité, ou « Aucun »>
+
+## Tests
+- Checks automatiques (`scripts/checks.sh`) : <résultat réel>
+- Tests ajoutés ou modifiés : <fichiers>
+
+## Décisions
+- <lien vers `docs/adr/NNNN-….md`, ou « Aucune »>
+
+## Review agent
+Verdict : <APPROVE (n tour(s)) | non applicable>. Findings restants : <aucun | liste>.
+
+## À regarder en priorité (review humaine)
+- <les 1 à 3 endroits où une relecture humaine apporte le plus>
 
 ## Checklist
 - [ ] Plan validé respecté, rien hors scope
