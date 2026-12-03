@@ -12,7 +12,7 @@ Lit un ticket Jira et rend un verdict DoR. Ne crée, ne commente et ne modifie r
 Une clé de ticket Jira (ex. `KAN-12`). Si le dev n'en donne pas, la lui demander.
 
 ## Étape 0 — Accéder au ticket
-Choisir la source selon la clé :
+Choisir la source selon la clé ; si `TICKET_PROVIDER` (`.ticket2pr/config.env`) vaut `api`, toute clé va à l'API, s'il vaut `jira`, toute clé va à Jira ; s'il est vide, suivre la clé et suggérer de lancer `setup` :
 - **Clé au préfixe de l'API de tickets** (`.agents/skills/_shared/ticket-api.sh prefix`, `INN` par défaut ; ex. `INN-269`) → ticket de l'API HTTP : `.agents/skills/_shared/ticket-api.sh read <CLÉ>` (JSON : fiche, commentaires, sous-tâches, historique). Le script lit `TICKET_API_URL`, `TICKET_API_MAIL` et `TICKET_API_PASSWORD` dans l'environnement (voir le README) ; ne jamais les demander ni les afficher.
 - **toute autre clé** (ex. `KAN-12`) → Jira, via l'outil Jira disponible (MCP Atlassian ou équivalent).
 
