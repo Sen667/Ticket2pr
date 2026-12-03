@@ -19,15 +19,15 @@ La clé du ticket : $ARGUMENTS (si vide, la demander).
 
 ## Étapes
 1. Relance une dernière fois `bash scripts/checks.sh`. S'il échoue, arrête-toi et montre la sortie.
-2. `git push -u origin HEAD` (jamais de force, jamais sur la branche de base).
+2. `git push -u origin HEAD` (jamais de force, jamais sur la branche de base). Le push de la branche du ticket fait partie du flux ; un refus des permissions se signale au dev, sans contournement.
 3. Rédige titre et description à partir de `plan.md`, de la dernière review et du diff, avec `.github/pull_request_template.md`.
    - Titre : `<type>(<KEY>): <titre court du ticket>`.
    - Chaque effet de bord et chaque point de la review à signaler apparaît dans la description.
    - La liste des tests ne mentionne que ce qui a réellement tourné, avec le résultat de `checks.sh`.
-4. Si une PR existe déjà pour la branche (`gh pr view`), mets-la à jour (`gh pr edit`). Sinon `gh pr create --base <BASE_BRANCH> --title … --body-file …`.
-5. **Mise à jour du ticket, une seule fois, ici** (connecteur Atlassian) : un commentaire avec le lien de la PR et le résumé (AC couverts, effets de bord). Si `JIRA_TRANSITION_AFTER_PR` est renseigné dans la config, passe le ticket dans cet état (transitionJiraIssue). Sinon ne change pas son statut.
+4. **Montre le titre et la description au dev et demande : « Je crée la PR ? (oui / modifier / non) ».** Après « oui » seulement : si une PR existe déjà pour la branche (`gh pr view`), mets-la à jour (`gh pr edit`), sinon `gh pr create --base <BASE_BRANCH> --title … --body-file …`.
+5. **Mise à jour du ticket, une seule fois, ici** (connecteur Atlassian). Montre le commentaire (lien de la PR, AC couverts, effets de bord) et la transition prévue (`JIRA_TRANSITION_AFTER_PR` ; aucune si vide), demande l'accord du dev, puis poste et transitionne (`addOrEditJiraIssueComment`, `transitionJiraIssue`).
 6. Donne le lien de la PR. Rappelle que la review humaine est l'étape suivante : la review agent ne la remplace pas.
 
 ## Règles
-- Accord explicite du dev sur le titre et la description avant `gh pr create`, puis avant le commentaire Jira et la transition.
+- Un accord vaut pour une action : un pour la PR, un pour le commentaire Jira et la transition.
 - Jamais de push forcé ni sur la branche de base. La review agent ne remplace pas la review humaine.

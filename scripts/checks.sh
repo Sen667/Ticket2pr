@@ -18,10 +18,10 @@ if [ -z "${TYPECHECK_CMD:-}${LINT_CMD:-}${TEST_CMD:-}" ]; then
 fi
 
 ran=0
-step() { # nom, commande
+step() { # nom, commande ; les 3 premiers (typecheck, lint, test) comptent comme « check configuré »
   local out
   [ -z "$2" ] && return 0
-  ran=1
+  case "$1" in typecheck|lint|test) ran=1 ;; esac
   echo "▶ $1 : $2"
   if ! out="$(bash -c "$2" 2>&1)"; then
     echo "✖ $1 a échoué. Dernières lignes :"
@@ -43,7 +43,7 @@ else
 fi
 
 if [ "$ran" -eq 0 ]; then
-  echo "Aucun check configuré : renseigne TYPECHECK_CMD / LINT_CMD / TEST_CMD dans .ticket2pr/config.env"
+  echo "⚠ Aucun typecheck, lint ni test configuré : renseigne TYPECHECK_CMD / LINT_CMD / TEST_CMD dans .ticket2pr/config.env"
   exit 2
 fi
 echo "✔ Tous les checks passent."

@@ -21,6 +21,11 @@ emit() { # fichier, contenu (stdin)
 for src in .agents/skills/*/SKILL.md; do
   name="$(basename "$(dirname "$src")")"
   front="$(awk '/^---$/{n++; next} n==1' "$src")"
+  # YAML : une description non quotée ne peut pas contenir « : » (le skill ne se chargerait pas)
+  if printf '%s\n' "$front" | grep -E '^description: [^"].*: ' >/dev/null; then
+    echo "frontmatter invalide : $src (description à mettre entre guillemets)"; drift=1; [ "$check" -eq 1 ] || exit 1
+  fi
+  [ -n "$(printf '%s\n' "$front" | grep -E '^name: ')" ] || { echo "frontmatter sans name : $src"; drift=1; }
   emit ".claude/skills/$name/SKILL.md" <<EOT
 ---
 $front

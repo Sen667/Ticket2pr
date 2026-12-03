@@ -22,26 +22,29 @@ create-ticket → read-ticket → plan-ticket → implement-ticket → pr → re
 |:--|:--|:--|
 | `create-ticket` | Rédige un ticket (AC testables), le crée dans Jira **après votre « oui »** | tous |
 | `read-ticket KEY` | Lit le ticket en direct, vérifie la Definition of Ready | tous |
-| `plan-ticket KEY` | Explore le code, itère un plan avec vous (ADR, taille S/M/L, modèle) | Claude Code |
-| `implement-ticket KEY` | Branche, agent d'implémentation, checks (3 essais max), review à contexte vierge (2 tours max) | Claude Code |
+| `plan-ticket KEY` | Explore le code, itère un plan avec vous (ADR, taille S/M/L, choix du modèle d'implémentation et de review) | Claude Code |
+| `implement-ticket KEY [--model X] [--review-model Y]` | Branche, agent d'implémentation (modèle du plan ou surchargé), checks (3 essais max), review à contexte vierge (2 tours max) | Claude Code |
 | `pr KEY` | Push, PR au bon format, une seule mise à jour du ticket | Claude Code |
 | `adr-create` · `adr-search` | Tracer / retrouver une décision d'architecture | tous |
 | `questions` · `environnement` · `onboarding` · `incident` · `visual-design` | Répondent depuis `docs/kb/` et `docs/adr/` | tous |
 | `where-ticket KEY` · `save-ticket KEY` | Environnements d'un ticket (script) · journal de travail local | tous |
+| `setup [projet]` | Installe et configure Ticket2PR dans un projet (copie, config, Jira, `docs/kb`, vérification) | tous |
 
 Lancement : `/read-ticket KAN-1` (Claude Code, Cursor), `$read-ticket KAN-1` (Codex), « read-ticket KAN-1 » (Copilot).
 
 ## Installer
 
+Depuis ce dépôt, avec votre agent : `setup /chemin/du/projet`. Il copie le kit sans rien écraser, configure Jira et les checks, vous fait connecter Jira, prépare `docs/kb/` et vérifie le tout.
+
+Sans agent :
+
 ```bash
-cp -r .agents .claude .cursor .codex .vscode .github .ticket2pr scripts standards \
-      AGENTS.md CLAUDE.md REVIEW.md /chemin/du/projet/
-mkdir -p /chemin/du/projet/docs && cp -r docs/kb /chemin/du/projet/docs/
-cd /chemin/du/projet && ./scripts/install.sh
+./scripts/install.sh /chemin/du/projet     # copie le kit (sans écraser) et prépare le dépôt
 ```
 
+Puis, dans le projet :
 1. Éditez `.ticket2pr/config.env` : `JIRA_PROJECT_KEY`, types Jira, `TEST_CMD` / `LINT_CMD` / `TYPECHECK_CMD`, `BASE_BRANCH`. Sans commande de check, `scripts/checks.sh` se rabat sur les scripts npm.
-2. Si le projet a déjà un `CLAUDE.md`, ajoutez-y la ligne `@AGENTS.md`.
+2. Fusionnez les fichiers signalés « déjà présents et différents » (souvent `.claude/settings.json`).
 3. Remplissez `docs/kb/` (propriétaire et date en tête de chaque fichier) et adaptez `REVIEW.md`.
 4. Connectez Jira (ci-dessous). Prérequis : Git, `gh` authentifié, [gitleaks](https://github.com/gitleaks/gitleaks) recommandé.
 
@@ -76,7 +79,7 @@ AGENTS.md  CLAUDE.md  REVIEW.md   Règles communes · renvoi Claude · principes
 .agents/skills/                   Procédures : source unique
 .claude/  .cursor/                Adaptateurs générés (scripts/sync-adapters.sh) · agents et hooks Claude Code
 .ticket2pr/config.env             Seule config : Jira, checks, branche de base
-scripts/                          checks.sh · install.sh · where-ticket.sh · sync-adapters.sh
+scripts/                          install.sh · checks.sh · where-ticket.sh · sync-adapters.sh
 standards/                        Conventions, grille de review, templates (ticket, plan, ADR)
 docs/                             adr/ décisions · kb/ connaissances du projet · tests/ compatibilité
 ```

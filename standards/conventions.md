@@ -41,7 +41,7 @@ Chaque commit contient la clé du ticket (c'est ce qui permet `where-ticket`). T
 | M | Plusieurs fichiers dans un même module |
 | L | Plusieurs modules, migration SQL, auth/droits, multi-tenant ou sécurité |
 
-L'agent propose une taille, le dev décide au moment de valider le plan. Taille S ou M : l'agent d'implémentation tourne en `sonnet` ; L : en `opus`. En cas de doute, prendre le niveau supérieur.
+L'agent propose une taille, le dev décide au moment de valider le plan. Modèles proposés : S et M → `sonnet`, L → `opus`, pour l'implémentation (`modele`) et la review (`modele_review`). Le dev peut choisir un autre modèle pour chacun, au plan ou au lancement de `implement-ticket`. En cas de doute, prendre le niveau supérieur.
 
 ## Documentation
 

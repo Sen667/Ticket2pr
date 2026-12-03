@@ -1,7 +1,8 @@
 ---
 ticket: <CLE-TICKET>
 complexite: S | M | L        # grille de standards/conventions.md ; le dev valide
-modele: sonnet | opus        # S et M : sonnet, L : opus
+modele: sonnet              # implémentation : alias de modèle (sonnet, opus, haiku…) ; défaut S et M sonnet, L opus
+modele_review: sonnet       # review : alias de modèle ; mêmes défauts
 statut: brouillon | validé
 date: AAAA-MM-JJ
 ---
@@ -32,4 +33,4 @@ date: AAAA-MM-JJ
 - Aucune | `docs/adr/NNNN-slug.md` | ADR à créer : <sujet>
 
 ## Questions ouvertes
-<Vide avant validation.>
+<!-- Aucune question ne doit rester ici au moment de la validation. -->

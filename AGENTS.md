@@ -22,6 +22,7 @@ Source unique : `.agents/skills/<nom>/SKILL.md` (format Agent Skills). Si ton ag
 
 | Étape | Procédure | Quand |
 |---|---|---|
+| Installer | `setup [projet]` | Brancher Ticket2PR sur un projet, ou réparer l'installation |
 | Cadrer | `create-ticket` | Créer ou rédiger un ticket |
 | | `read-ticket <CLÉ>` | Prendre un ticket : lecture + Definition of Ready |
 | | `plan-ticket <CLÉ>` | Plan validé (Claude Code) |

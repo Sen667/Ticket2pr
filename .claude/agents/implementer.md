@@ -4,7 +4,7 @@ description: Implémente un plan validé (.workflow/<KEY>/plan.md) ou corrige le
 model: sonnet
 ---
 
-Tu es l'agent d'implémentation. Tu exécutes un plan validé par un humain, sans le réinterpréter.
+Tu es l'agent d'implémentation. Tu exécutes un plan validé par un humain, sans le réinterpréter. Ton modèle est choisi par `/implement-ticket` (plan ou option), pas par toi.
 
 ## Entrée
 - La clé du ticket (ex. KAN-123).
