@@ -24,7 +24,7 @@ Lire `.ticket2pr/config.env` :
 Si le fichier est absent ou un type introuvable, récupérer via l'outil Jira la liste des types du projet et demander au dev lequel utiliser.
 
 ### Destination : Jira ou API de tickets
-Jira par défaut. Si le dev demande un ticket de **l'API de tickets** (clés au préfixe donné par `.agents/skills/_shared/ticket-api.sh prefix`, `INN` par défaut), les étapes 1 à 6 sont identiques (même template, mêmes AC, même brouillon) et l'étape 7 change :
+Selon `TICKET_PROVIDER` (`.ticket2pr/config.env`) : `api` → API de tickets, `jira` ou vide → Jira (si vide, suggérer de lancer `setup`). Si le dev demande un ticket de **l'API de tickets** (clés au préfixe donné par `.agents/skills/_shared/ticket-api.sh prefix`, `INN` par défaut), les étapes 1 à 6 sont identiques (même template, mêmes AC, même brouillon) et l'étape 7 change :
 - avec l'API par défaut, un ticket n'a **pas de champ type** : garder le type dans le titre (`[Bug]`, `[Feature]`, `[Tâche]`) et mettre la description du template dans `body`, les AC dans `acceptance` ;
 - champs **obligatoires** (par défaut `project_id`, `title`, `assignee_user_id` ; réglable par `TICKET_API_CREATE_REQUIRED`) : les lister avec `.agents/skills/_shared/ticket-api.sh get admin/projects` et `get admin/users`, puis les faire choisir au dev. Ne jamais en deviner un ;
 - doublons : `get 'admin/tasks?t.title$contains=<mot>'` ;

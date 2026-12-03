@@ -31,13 +31,18 @@ Le script n'écrase rien : copie des fichiers manquants, `@AGENTS.md` dans `CLAU
 ### 3. Fichiers en conflit
 Pour chaque fichier listé en fin de sortie (souvent `.claude/settings.json`, `.github/pull_request_template.md`, `AGENTS.md`), montrer la différence et proposer une **fusion** (ex. ajouter les hooks et `permissions.deny` du kit à un `settings.json` existant). Appliquer après accord, fichier par fichier.
 
+### 3 bis. Fournisseur de tickets (premier lancement)
+Si `TICKET_PROVIDER` est vide dans `.ticket2pr/config.env` (ou le fichier vient d'être créé), demander avec une question à choix : **Jira** (MCP Atlassian) ou **API HTTP** (logiciel de tickets avec login + lecture + création en JSON). Écrire la valeur (`jira` ou `api`) dans `TICKET_PROVIDER`. S'il est déjà renseigné, ne pas redemander : le rappeler et proposer de le changer seulement si le dev le veut.
+- `jira` : étapes 4 (champs Jira) et 5 (connexion MCP) telles quelles.
+- `api` : sauter les champs `JIRA_*` et l'étape 5 ; à la place, faire exporter `TICKET_API_URL`, `TICKET_API_MAIL`, `TICKET_API_PASSWORD` par le dev (jamais dans le fichier, jamais affichés), régler si besoin les `TICKET_API_*` optionnels (voir le README), puis tester avec `.agents/skills/_shared/ticket-api.sh prefix` et la lecture d'un ticket existant.
+
 ### 4. Configuration `.ticket2pr/config.env`
 Proposer des valeurs détectées, faire valider, puis écrire :
-- `JIRA_PROJECT_KEY`, types Jira (`JIRA_TYPE_BUG`, `JIRA_TYPE_FEATURE`, `JIRA_TYPE_TASK`) : si inconnus, les lire dans Jira ou demander ;
+- (`jira` seulement) `JIRA_PROJECT_KEY`, types Jira (`JIRA_TYPE_BUG`, `JIRA_TYPE_FEATURE`, `JIRA_TYPE_TASK`) : si inconnus, les lire dans Jira ou demander ;
 - `TYPECHECK_CMD`, `LINT_CMD`, `TEST_CMD` : lancer chaque commande une fois pour confirmer qu'elle marche ;
 - `BASE_BRANCH`, `ENV_BRANCH_MAP`, `JIRA_TRANSITION_AFTER_PR` (vide si le dev n'en veut pas).
 
-### 5. Connexion Jira
+### 5. Connexion Jira (`jira` seulement)
 Donner la ligne de l'agent du dev (tableau « Agents » du README) : Claude Code `/mcp`, Codex `codex mcp login atlassian`, Cursor et Copilot via leur réglage MCP. La connexion est interactive : la faire faire au dev, puis tester en lisant un ticket existant avec `read-ticket`.
 
 ### 6. Base de connaissances `docs/kb/`
@@ -53,5 +58,5 @@ Reste à faire : <liste>
 ## Règles
 - Jamais d'écrasement : fusion proposée, accord par fichier.
 - Aucun commit ni push : proposer un commit `chore(KEY): installer Ticket2PR` et laisser le dev décider.
-- Aucun secret ni token dans la config : Jira passe par la connexion OAuth du MCP.
+- Aucun secret ni token dans la config : Jira passe par la connexion OAuth du MCP, l'API HTTP par des variables d'environnement.
 - Idempotent : relancer le skill sur un projet déjà installé ne fait que compléter et vérifier.
