@@ -1,13 +1,13 @@
 ---
 name: create-ticket
 description: Crée un ticket Jira bien rédigé (bug, feature ou tâche) en guidant le dev, selon les templates de l'équipe, et ne le crée qu'après sa validation. À utiliser quand le dev veut créer, ouvrir ou rédiger un ticket, ou décrit un besoin ou un bug à tracer.
+argument-hint: "<description du besoin ou du bug>"
+disable-model-invocation: true
 ---
 
 # create-ticket — créer un ticket prêt à être développé
 
-Procédure commune à tous les agents (Claude Code, Codex, Cursor, GitHub Copilot…).
-
-Objectif : un ticket qui passe la Definition of Ready (DoR) du premier coup, au format de l'équipe, sans aucune donnée réelle.
+Crée un ticket Jira qui passe la Definition of Ready (DoR) du premier coup, au format de l'équipe, sans donnée réelle.
 
 **Règle d'or : rien n'est créé dans Jira sans un « oui » explicite du dev.**
 
@@ -17,9 +17,9 @@ Ce que le dev a écrit avec sa demande (ex. « create-ticket l'export PDF de la 
 
 ## Configuration
 
-Lire `.claude/ticket2pr.json` :
-- `jira.projectKey` : projet Jira par défaut (ex. `KAN`) ;
-- `jira.issueTypes` : correspondance entre nos types (`bug`, `feature`, `tache`) et les types Jira de l'instance.
+Lire `.ticket2pr/config.env` :
+- `JIRA_PROJECT_KEY` : projet Jira par défaut (ex. `KAN`) ;
+- `JIRA_TYPE_BUG`, `JIRA_TYPE_FEATURE`, `JIRA_TYPE_TASK` : correspondance entre nos types et ceux de l'instance Jira.
 
 Si le fichier est absent ou un type introuvable, récupérer via l'outil Jira la liste des types du projet et demander au dev lequel utiliser.
 
@@ -88,4 +88,4 @@ Afficher ensuite la clé et le lien du ticket créé, et proposer la suite :
 - ticket avec des « À préciser » → le transmettre au PO avant de le développer.
 
 ## Si l'accès à Jira échoue
-Le dire clairement, avec la cause (`⚠️ Accès Jira impossible : <cause>`). Ne pas réessayer en boucle et ne **jamais** annoncer un ticket comme créé sans clé renvoyée par Jira. Afficher le brouillon final en Markdown pour que le dev puisse le coller dans Jira à la main, et indiquer comment reconnecter le MCP Atlassian (section « Agents compatibles » du README).
+Le dire clairement, avec la cause (`⚠️ Accès Jira impossible : <cause>`). Ne pas réessayer en boucle et ne **jamais** annoncer un ticket comme créé sans clé renvoyée par Jira. Afficher le brouillon final en Markdown pour que le dev puisse le coller dans Jira à la main, et indiquer comment reconnecter le MCP Atlassian (section « Agents » du README).

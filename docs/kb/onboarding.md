@@ -27,4 +27,4 @@ maj: <AAAA-MM-JJ>
 
 ## Pour commencer
 - Lancer le projet : …
-- Checks : voir `.claude/workflow/config.env`
+- Checks : voir `.ticket2pr/config.env` et `scripts/checks.sh`

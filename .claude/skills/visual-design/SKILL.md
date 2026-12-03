@@ -4,14 +4,7 @@ description: Rappelle le design system et les bonnes pratiques front-end du proj
 allowed-tools: Read Grep Glob
 ---
 
-# /visual-design : le design system en tête
+# /visual-design (Claude Code)
 
-## Étapes
-1. Lis `docs/kb/design-system.md` (tokens, composants, patterns, bonnes pratiques) et `CLAUDE.md`.
-2. Rends un mémo de 20 lignes maximum, pertinent pour le travail en cours :
-   - les composants existants à **réutiliser** avant d'en créer (avec leur chemin) ;
-   - les tokens (couleurs, espacements, typographie) à utiliser, jamais de valeur codée en dur ;
-   - les règles d'accessibilité et de responsive du projet ;
-   - les interdits locaux (bibliothèques, patterns à éviter).
-3. Vérifie dans le code que les composants cités existent toujours. S'il y a une différence entre la doc et le code, le code fait foi : signale-la.
-4. Si `docs/kb/design-system.md` est vide, dis-le : n'invente pas de règles.
+Adaptateur généré par `scripts/sync-adapters.sh` : ne pas éditer ici.
+Lis et suis **exactement** `.agents/skills/visual-design/SKILL.md`, avec ce que le dev a écrit après la commande.

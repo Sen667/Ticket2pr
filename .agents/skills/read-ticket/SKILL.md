@@ -1,11 +1,12 @@
 ---
 name: read-ticket
 description: Lit un ticket Jira en direct et vérifie qu'il est prêt (Definition of Ready) avant tout plan ou code. À utiliser quand le dev donne une clé de ticket (ex. KAN-12) ou dit « je prends le ticket… ».
+argument-hint: "<KEY-123>"
 ---
 
 # read-ticket — lire et qualifier un ticket
 
-Procédure commune à tous les agents (Claude Code, Codex, Cursor, GitHub Copilot…). Elle ne crée, ne commente et ne modifie rien dans Jira.
+Lit un ticket Jira et rend un verdict DoR. Ne crée, ne commente et ne modifie rien dans Jira.
 
 ## Entrée
 Une clé de ticket Jira (ex. `KAN-12`). Si le dev n'en donne pas, la lui demander.
@@ -18,7 +19,7 @@ Utiliser l'outil Jira disponible (MCP Atlassian ou équivalent) pour lire le tic
    `⚠️ Accès Jira impossible : <cause>. Je n'ai pas pu lire <CLÉ>.`
 2. Ne **rien inventer** du contenu du ticket et ne pas passer au plan.
 3. Proposer deux options :
-   - rétablir l'accès (voir la section « Agents compatibles » du README : connexion du MCP Atlassian) ;
+   - rétablir l'accès (section « Agents » du README : connexion du MCP Atlassian) ;
    - **mode manuel** : le dev colle le contenu du ticket dans la conversation, et la suite de la procédure s'applique à ce texte. Le préciser dans la sortie (`Source : texte collé par le dev`).
 
 ## Étapes

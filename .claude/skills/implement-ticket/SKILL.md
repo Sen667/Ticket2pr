@@ -5,21 +5,22 @@ argument-hint: "<KEY-123>"
 disable-model-invocation: true
 ---
 
-# /implement-ticket : du plan validé à une review approuvée
+# implement-ticket — du plan validé à une review approuvée
 
-Ticket : $ARGUMENTS (si vide, demande la clé).
+Orchestre `implementer` puis `reviewer`. N'écrit pas le code lui-même.
 
-Tu es l'agent principal. Tu orchestres `implementer` puis `reviewer`. Tu n'écris pas le code toi-même.
+## Entrée
+La clé du ticket : $ARGUMENTS (si vide, la demander).
 
 ## Préconditions (vérifie-les avant tout, sinon arrête-toi et dis ce qui manque)
 - `.workflow/<KEY>/plan.md` existe, avec `statut: validé` et une section « Questions ouvertes » vide.
-- `.claude/workflow/config.env` contient au moins une commande de check (`TYPECHECK_CMD`, `LINT_CMD` ou `TEST_CMD`).
+- `scripts/checks.sh` a de quoi tourner : une commande de check dans `.ticket2pr/config.env` (`TYPECHECK_CMD`, `LINT_CMD`, `TEST_CMD`) ou des scripts npm.
 - `git status` est propre. Sinon, demande quoi faire des changements en cours.
 - `REVIEW.md` existe à la racine.
 
 ## Étapes
 
-1. **Branche.** Si la branche courante ne contient pas la clé : `git fetch origin` puis `git switch -c <KEY>-<slug-court> origin/<BASE_BRANCH>` (`BASE_BRANCH` est dans la config). Si elle existe déjà, bascule dessus.
+1. **Branche.** Si la branche courante ne contient pas la clé : `git fetch origin` puis `git switch -c <type>/<KEY>-<slug-court> origin/<BASE_BRANCH>` (type : bug → `fix`, feature → `feat`, tâche → `chore`) (`BASE_BRANCH` est dans la config). Si elle existe déjà, bascule dessus.
 
 2. **Armer les checks.** Exécute :
    ```
