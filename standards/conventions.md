@@ -2,23 +2,17 @@
 
 ## Tickets
 
-- Clé Jira au format `PROJ-123` (projet Jira actuel : `KAN`, ex. `KAN-1`).
+- Clé de ticket au format `PROJ-123` (préfixe de l'API de tickets : `INN` par défaut, ex. `INN-269`).
 - Types : **bug**, **feature**, **tâche technique**. Chaque type a son template dans `templates/`.
 - Definition of Ready (DoR) : un ticket est prêt quand il a un titre clair, un contexte, des critères d'acceptation **testables** (et des étapes de reproduction pour un bug).
 
-## Statuts Jira
+## Mise à jour du ticket
 
-| Événement | Jira |
-|---|---|
-| Plan validé | Plan posté en commentaire |
-| PR créée | Commentaire avec le lien de la PR + transition `JIRA_TRANSITION_AFTER_PR` (ex. En revue) |
-| PR mergée | Terminé |
-
-Chaque mise à jour demande l'accord du dev (voir `AGENTS.md`).
+Le plugin lit et crée les tickets ; il n'écrit pas dans un ticket existant. À la création de la PR, `/ticket2pr:pr` donne au dev le texte à coller (lien de la PR, AC couverts, effets de bord).
 
 ## Branches
 
-`<type>/<CLE-TICKET>-<titre-court>`, par exemple `feat/KAN-142-export-cmr-pdf`, `fix/KAN-201-calcul-tva`.
+`<type>/<CLE-TICKET>-<titre-court>`, par exemple `feat/INN-142-export-cmr-pdf`, `fix/INN-201-calcul-tva`.
 
 Types : `feat`, `fix`, `chore`, `refactor`, `docs`, `test`. Bug → `fix`, feature → `feat`, tâche → `chore`.
 
@@ -27,8 +21,8 @@ Types : `feat`, `fix`, `chore`, `refactor`, `docs`, `test`. Bug → `fix`, featu
 Format Conventional Commits avec la clé du ticket :
 
 ```
-feat(KAN-142): ajouter l'export PDF de la lettre de voiture
-fix(KAN-201): corriger l'arrondi de la TVA sur les factures
+feat(INN-142): ajouter l'export PDF de la lettre de voiture
+fix(INN-201): corriger l'arrondi de la TVA sur les factures
 ```
 
 Chaque commit contient la clé du ticket (c'est ce qui permet `where-ticket`). Titre de PR : `type(KEY): titre court`.
