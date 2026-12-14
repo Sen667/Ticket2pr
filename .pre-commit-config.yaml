@@ -1,0 +1,48 @@
+# Contrôles locaux avant chaque commit : `pre-commit install` une fois, puis automatique.
+# La CI (.github/workflows/precommit.yml) lance exactement la même config : une seule source.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+      # No direct commit on main/master: work on a branch, merge through a PR
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, master]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        args: [--severity=warning]
+        # bin/ scripts have no extension: select them by shebang type
+        types: [shell]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: test-stop-hook
+        name: tests du hook Stop
+        entry: bash tests/stop-hook.test.sh
+        language: system
+        pass_filenames: false
+        files: ^(hooks/|lib/|bin/|tests/stop-hook)
+      - id: test-ticket-api
+        name: tests de l'API de tickets
+        entry: bash tests/ticket-api.test.sh
+        language: system
+        pass_filenames: false
+        files: ^(lib/|bin/ticket2pr-ticket-api|tests/)

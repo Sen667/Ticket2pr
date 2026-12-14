@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Usage : ticket2pr-adr-number [dossier]  (défaut docs/adr)
+# Affiche le prochain numéro d'ADR sur 4 chiffres (0001, 0002…), à partir de docs/adr/NNNN-*.md.
+dir="${1:-docs/adr}"
+last="$(for f in "$dir"/[0-9][0-9][0-9][0-9]-*; do [ -e "$f" ] && basename "$f" | cut -c1-4; done | sort -n | tail -n1)"
+printf '%04d\n' $(( 10#${last:-0} + 1 ))

@@ -1,6 +1,6 @@
 # ADR-0002 : Compatibilité multi-agents (Claude Code, Codex, Cursor, GitHub Copilot)
 
-- **Statut** : Proposé
+- **Statut** : superseded by 0004
 - **Date** : 2026-12-03
 - **Auteurs** : Mat
 - **Lié à** : issue GitHub #2, ADR-0001
