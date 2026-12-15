@@ -14,6 +14,6 @@
 - <ce qui ne sera pas fait dans ce ticket>
 
 ## Infos complémentaires
-- Maquette / lien : 
-- Modules concernés : 
+- Maquette / lien :
+- Modules concernés :
 - Taille estimée : S / M / L

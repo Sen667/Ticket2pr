@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Checks Ticket2PR : typecheck, lint, tests (config Ticket2PR), puis npm audit et gitleaks s'ils sont disponibles.
+# Lancé par le hook Stop du plugin, par les agents, à la main ou en CI.
+# Sortie : 0 tout passe | 1 un check échoue (fin des logs affichée) | 2 aucun check configuré.
+set -u
+# shellcheck source=../lib/common.sh
+source "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+ROOT="$(t2p_root || pwd)"
+cd "$ROOT" || exit 1
+t2p_load_config
+
+npm_script() { [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.['$1']?0:1)" 2>/dev/null; }
+
+# Repli sur npm si rien n'est configuré.
+if [ -z "${TYPECHECK_CMD:-}${LINT_CMD:-}${TEST_CMD:-}" ]; then
+  npm_script typecheck && TYPECHECK_CMD="npm run --silent typecheck"
+  npm_script lint && LINT_CMD="npm run --silent lint"
+  npm_script test && TEST_CMD="npm run --silent test"
+fi
+
+ran=0
+step() { # nom, commande ; les 3 premiers (typecheck, lint, test) comptent comme « check configuré »
+  local out
+  [ -z "$2" ] && return 0
+  case "$1" in typecheck|lint|test) ran=1 ;; esac
+  echo "▶ $1 : $2"
+  if ! out="$(bash -c "$2" 2>&1)"; then
+    echo "✖ $1 a échoué. Dernières lignes :"
+    printf '%s\n' "$out" | tail -n 60
+    exit 1
+  fi
+  echo "✔ $1 ok"
+}
+
+step typecheck "${TYPECHECK_CMD:-}"
+step lint "${LINT_CMD:-}"
+step test "${TEST_CMD:-}"
+[ -f package.json ] && step "npm audit (high+)" "npm audit --audit-level=high"
+if command -v gitleaks >/dev/null 2>&1; then
+  step "gitleaks (secrets)" "gitleaks detect --no-banner --redact --source ."
+else
+  echo "ℹ gitleaks non installé : scan des secrets ignoré."
+fi
+
+if [ "$ran" -eq 0 ]; then
+  echo "⚠ Aucun typecheck, lint ni test configuré : renseigne TYPECHECK_CMD / LINT_CMD / TEST_CMD (.ticket2pr/config.env du repo, ou /ticket2pr:setup)"
+  exit 2
+fi
+echo "✔ Tous les checks passent."

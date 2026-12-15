@@ -2,13 +2,13 @@
 
 ## Contexte
 - Environnement : prod / recette / local
-- Version / date d'apparition : 
+- Version / date d'apparition :
 - Impact : <qui est bloqué, combien de fois>
 
 ## Étapes de reproduction
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Résultat obtenu
 <ce qui se passe, message d'erreur, capture — données anonymisées>

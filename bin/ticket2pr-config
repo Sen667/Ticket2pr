@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Print the effective Ticket2PR configuration of the current repo and where each layer comes from.
+# Never prints secrets: TICKET_API_MAIL / TICKET_API_PASSWORD are only reported as set or missing.
+set -u
+# shellcheck source=../lib/common.sh
+source "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+root="$(t2p_root)" || root=""
+t2p_load_config
+
+echo "# Sources (dans l'ordre, la dernière l'emporte)"
+if [ -f "$T2P_GLOBAL_CONFIG" ]; then echo "#   global : $T2P_GLOBAL_CONFIG"; else echo "#   global : absent ($T2P_GLOBAL_CONFIG)"; fi
+if [ -n "$root" ] && [ -f "$root/.ticket2pr/config.env" ]; then echo "#   repo   : $root/.ticket2pr/config.env"; else echo "#   repo   : aucun"; fi
+for v in TICKET_REGEX TICKET_API_URL TICKET_API_KEY_PREFIX TYPECHECK_CMD LINT_CMD TEST_CMD CHECKS_MAX_ATTEMPTS \
+         BASE_BRANCH ENV_BRANCH_MAP; do
+  printf '%s="%s"\n' "$v" "${!v:-}"
+done
+for v in TICKET_API_MAIL TICKET_API_PASSWORD; do
+  if [ -n "${!v:-}" ]; then echo "# $v : défini (masqué)"; else echo "# $v : absent"; fi
+done

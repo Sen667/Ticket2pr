@@ -1,0 +1,19 @@
+{
+  "name": "ticket2pr",
+  "description": "Catalogue du plugin Ticket2PR",
+  "owner": {
+    "name": "Mathis1-H"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "caveman",
+    "ponytail",
+    "anthropic-plugin-directory"
+  ],
+  "plugins": [
+    {
+      "name": "ticket2pr",
+      "source": "./",
+      "description": "Du ticket à la PR, installé une fois pour tous les repos de la machine"
+    }
+  ]
+}

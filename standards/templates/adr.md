@@ -2,7 +2,7 @@
 
 - **Statut** : Proposé | Accepté | Remplacé par ADR-XXXX
 - **Date** : AAAA-MM-JJ
-- **Auteurs** : 
+- **Auteurs** :
 - **Lié à** : <CLE-TICKET>, RFC-XXXX
 
 ## Contexte
@@ -15,7 +15,7 @@
 - **<option>** : écartée parce que …
 
 ## Conséquences
-- ✅ 
-- ⚠️ 
+- ✅
+- ⚠️
 
 > Un ADR accepté n'est jamais modifié. Si la décision change, créer un nouvel ADR et passer celui-ci en « Remplacé par ».

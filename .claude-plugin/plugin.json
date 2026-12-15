@@ -1,0 +1,29 @@
+{
+  "name": "ticket2pr",
+  "version": "1.0.0",
+  "description": "Du ticket à la PR : lecture du ticket (API HTTP), plan validé, implémentation avec checks, review indépendante, PR. L'IA propose, le dev décide.",
+  "author": {
+    "name": "Mathis1-H"
+  },
+  "repository": "https://github.com/Mathis1-H/Ticket2pr",
+  "keywords": [
+    "ticket",
+    "workflow",
+    "pull-request",
+    "review"
+  ],
+  "dependencies": [
+    {
+      "name": "caveman",
+      "marketplace": "caveman"
+    },
+    {
+      "name": "ponytail",
+      "marketplace": "ponytail"
+    },
+    {
+      "name": "context7",
+      "marketplace": "anthropic-plugin-directory"
+    }
+  ]
+}

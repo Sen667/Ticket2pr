@@ -6,12 +6,9 @@
 *.key
 *.p12
 
-# État local Ticket2PR / agents (jamais source de vérité)
-.workflow/
+# Agents (local)
 .claude/settings.local.json
 .claude/worktrees/
-.codex/auth.json
-.cursor/*.local.*
 CLAUDE.local.md
 
 # Dépendances, builds, rapports

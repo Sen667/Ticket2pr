@@ -21,13 +21,13 @@ date: AAAA-MM-JJ
 
 ## Étapes
 1. <étape> : fichiers, changement
-2. 
+2.
 
 ## Hors scope
-- 
+-
 
 ## Risques et effets de bord
-- 
+-
 
 ## Décisions d'architecture (ADR)
 - Aucune | `docs/adr/NNNN-slug.md` | ADR à créer : <sujet>

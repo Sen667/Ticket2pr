@@ -4,7 +4,7 @@
 <Pourquoi cette tâche : dette, montée de version, outillage, perf…>
 
 ## Ce qui doit être fait
-- 
+-
 
 ## Critères d'acceptation (testables)
 - [ ] …

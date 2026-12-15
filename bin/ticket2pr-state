@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Workflow state of the current repo, stored outside the repo (nothing to gitignore, nothing committed).
+#   ticket2pr-state dir                 print the state folder of this repo
+#   ticket2pr-state phase               print the current phase (none if unset)
+#   ticket2pr-state phase <value>       set the phase: implement | review | paused | none
+#   ticket2pr-state reset-checks        forget previous check attempts and failure log
+set -eu
+# shellcheck source=../lib/common.sh
+source "$(cd "$(dirname "$0")/.." && pwd)/lib/common.sh"
+dir="$(t2p_state_dir)" || { echo "✖ pas dans un dépôt git" >&2; exit 1; }
+
+case "${1:-}" in
+  dir) echo "$dir" ;;
+  phase)
+    if [ -n "${2:-}" ]; then
+      case "$2" in implement|review|paused|none) echo "$2" > "$dir/.phase" ;;
+        *) echo "✖ phase inconnue : $2 (implement | review | paused | none)" >&2; exit 1 ;; esac
+    else
+      cat "$dir/.phase" 2>/dev/null || echo none
+    fi ;;
+  reset-checks) rm -f "$dir/.checks-attempts" "$dir/checks-failed.log" ;;
+  *) echo "Usage : ticket2pr-state dir | phase [valeur] | reset-checks" >&2; exit 1 ;;
+esac
